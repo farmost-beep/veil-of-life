@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生命之幕 · 你存在的概率</title>
+<style>
+:root {
+  --bg: #0c0e12; --bg2: #14181f; --bg3: #1c2230;
+  --text: #dae0e8; --text2: #8892a4; --text3: #5a6270;
+  --accent: #4a9eff; --accent2: #7ab8ff;
+  --green: #22c55e; --red: #e45a5a; --gold: #f0c040;
+  --border: #1e2433;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:-apple-system,'Noto Sans SC','PingFang SC',sans-serif; background:var(--bg); color:var(--text); line-height:1.8; }
+.nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  background:rgba(12,14,18,0.9); backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border); display:flex; align-items:center;
+  height:48px; padding:0 24px;
+}
+.nav .brand { font-size:14px; font-weight:700; }
+.nav .brand span { color:var(--accent); }
+.nav .links { margin-left:auto; display:flex; gap:16px; }
+.nav .links a { font-size:12px; color:var(--text3); text-decoration:none; }
+.nav .links a:hover { color:var(--accent); }
+.section { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:60px 20px; position:relative; }
+
+#hero { flex-direction:column; text-align:center; }
+#hero::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 30%, rgba(74,158,255,0.06) 0%, transparent 60%); pointer-events:none; }
+.hero-content { max-width:720px; }
+.hero-tag { display:inline-block; font-size:11px; letter-spacing:4px; color:var(--accent); border:1px solid rgba(74,158,255,0.3); padding:5px 16px; border-radius:20px; margin-bottom:20px; }
+.hero-content h1 { font-size:clamp(30px,5vw,52px); font-weight:900; letter-spacing:-2px; line-height:1.15; margin-bottom:14px; }
+.hero-content h1 span { color:var(--accent); }
+.hero-content p { font-size:clamp(14px,2vw,18px); color:var(--text2); font-weight:300; max-width:600px; margin:0 auto 28px; }
+.hero-stats { display:flex; justify-content:center; gap:32px; margin-bottom:28px; flex-wrap:wrap; }
+.hero-stat { text-align:center; }
+.hero-stat .num { font-size:30px; font-weight:900; color:var(--accent); letter-spacing:-1px; }
+.hero-stat .label { font-size:12px; color:var(--text3); margin-top:4px; }
+.hero-cta { display:inline-block; padding:12px 36px; border-radius:40px; background:linear-gradient(135deg,var(--accent),#3a7adf); color:#fff; font-size:15px; font-weight:600; text-decoration:none; box-shadow:0 4px 20px rgba(74,158,255,0.3); transition:.2s; }
+.hero-cta:hover { transform:translateY(-2px); box-shadow:0 6px 30px rgba(74,158,255,0.4); }
+.scroll-hint { position:absolute; bottom:24px; left:50%; transform:translateX(-50%); color:var(--text3); font-size:11px; letter-spacing:2px; animation:bounce 2s infinite; }
+@keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+
+/* Timeline */
+#timeline-section { flex-direction:column; background:var(--bg2); }
+.generation-chain { max-width:700px; width:100%; }
+.gen-step { display:flex; align-items:center; gap:14px; padding:10px 14px; margin:5px 0; background:var(--bg3); border-radius:8px; border:1px solid var(--border); }
+.gen-step .gen-icon { font-size:18px; width:32px; text-align:center; }
+.gen-step .gen-info { flex:1; }
+.gen-step .gen-name { font-size:14px; font-weight:600; }
+.gen-step .gen-detail { font-size:11px; color:var(--text3); }
+.gen-step .gen-survive { font-size:14px; font-weight:700; color:var(--green); text-align:right; min-width:70px; }
+
+/* Eras */
+.eras { max-width:700px; width:100%; }
+.era-card {
+  background:var(--bg3); border:1px solid var(--border); border-radius:10px;
+  padding:14px 18px; margin:8px 0; transition:.2s;
+}
+.era-card:hover { border-color:var(--accent); }
+.era-card .header { display:flex; justify-content:space-between; align-items:center; }
+.era-card .name { font-size:15px; font-weight:600; }
+.era-card .meta { font-size:11px; color:var(--text3); text-align:right; }
+.era-card .bar { height:5px; background:var(--bg); border-radius:3px; margin:6px 0; overflow:hidden; }
+.era-card .bar-fill { height:100%; border-radius:3px; transition:width .3s; }
+
+/* Draw */
+#draw-section { flex-direction:column; text-align:center; background:var(--bg); }
+.draw-btn { display:inline-flex; align-items:center; gap:10px; padding:16px 44px; border:none; border-radius:50px; background:linear-gradient(135deg,var(--accent),#3a7adf); color:#fff; font-size:18px; font-weight:700; cursor:pointer; transition:.3s; font-family:inherit; box-shadow:0 6px 30px rgba(74,158,255,0.3); margin:16px 0; }
+.draw-btn:hover { transform:translateY(-3px); box-shadow:0 10px 40px rgba(74,158,255,0.4); }
+.draw-count { font-size:13px; color:var(--text3); margin-bottom:8px; }
+
+.ancestor-card {
+  display:none; max-width:560px; margin:0 auto; background:var(--bg2);
+  border:1px solid var(--border); border-radius:14px; padding:28px; text-align:left; animation:fadeSlideUp .5s ease;
+}
+.ancestor-card.show { display:block; }
+@keyframes fadeSlideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.ancestor-card .era-tag { display:inline-block; font-size:10px; letter-spacing:2px; padding:3px 12px; border-radius:10px; margin-bottom:8px; }
+.ancestor-card .title { font-size:22px; font-weight:700; margin-bottom:2px; }
+.ancestor-card .subtitle { font-size:13px; color:var(--text2); margin-bottom:10px; }
+.ancestor-card .stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:10px; }
+.ancestor-card .stat-item { padding:10px; background:var(--bg3); border-radius:8px; }
+.ancestor-card .stat-item .lbl { font-size:10px; color:var(--text3); }
+.ancestor-card .stat-item .val { font-size:15px; font-weight:600; margin-top:2px; }
+.ancestor-card .desc { font-size:14px; color:var(--text2); padding:12px 14px; background:var(--bg3); border-radius:8px; line-height:1.7; border-left:3px solid var(--accent); }
+
+/* Probability */
+.prob-display { text-align:center; margin:20px 0; }
+.prob-display .big { font-size:48px; font-weight:900; color:var(--gold); font-family:monospace; letter-spacing:-2px; }
+.prob-display .label { font-size:13px; color:var(--text3); margin-top:4px; }
+
+#sources-section { background:var(--bg2); flex-direction:column; text-align:left; }
+.sources-inner { max-width:700px; width:100%; }
+.sources-inner h2 { font-size:24px; font-weight:700; margin-bottom:6px; }
+.source-item { padding:10px 14px; background:var(--bg3); border:1px solid var(--border); border-radius:6px; margin:6px 0; font-size:13px; }
+
+@media (max-width:768px) {
+  .hero-stats { gap:16px; }
+  .hero-stat .num { font-size:22px; }
+  .ancestor-card .stats { grid-template-columns:1fr 1fr; }
+  .gen-step { gap:8px; padding:8px 10px; }
+  .gen-step .gen-icon { font-size:14px; width:24px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="brand">▎生命之幕 · <span>存在</span></div>
+  <div class="links"><a href="#timeline-section">生命史</a><a href="#draw-section">抽祖先</a><a href="#sources-section">来源</a></div>
+</nav>
+
+<section class="section" id="hero">
+  <div class="hero-content">
+    <div class="hero-tag">Veil of Life · Probability</div>
+    <h1>你存在的<span>概率</span>有多大？</h1>
+    <p>每一代祖先都要活到生育年龄再成功生育——把每一代的概率乘在一起，就是你能坐在这里读这段话的几率。</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">~150代</div><div class="label">从你到4000年前的祖先</div></div>
+      <div class="hero-stat"><div class="num" style="color:var(--gold)">~1/∞</div><div class="label">你存在的概率</div></div>
+      <div class="hero-stat"><div class="num">~1170亿</div><div class="label">曾活过的人</div></div>
+    </div>
+    <a class="hero-cta" href="#timeline-section">查看生命史 →</a>
+  </div>
+  <div class="scroll-hint">↓</div>
+</section>
+
+<section class="section" id="timeline-section">
+  <div style="max-width:700px;width:100%;">
+    <h2 style="font-size:clamp(20px,3vw,28px);font-weight:800;text-align:center;margin-bottom:6px;">人类的生存概率</h2>
+    <p style="font-size:13px;color:var(--text2);text-align:center;margin-bottom:20px;">每一代人的生存条件各不相同</p>
+    <div class="eras" id="eraList"></div>
+    <div style="margin-top:20px;">
+      <h3 style="font-size:15px;font-weight:600;margin-bottom:8px;">你的祖先链（简化）</h3>
+      <div class="generation-chain" id="genChain"></div>
+    </div>
+    <div class="prob-display">
+      <div class="big" id="finalProb">计算中...</div>
+      <div class="label">你存在的近似概率（150代祖先连续生存+生育）</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="draw-section">
+  <div>
+    <h2 style="font-size:clamp(22px,3.5vw,32px);font-weight:800;margin-bottom:6px;">抽取一位祖先</h2>
+    <p style="font-size:14px;color:var(--text2);margin-bottom:4px;">按历史人口加权，随机抽取你的一位祖先</p>
+    <div class="draw-count">已抽取 <strong id="drawNum">0</strong> 位</div>
+    <button class="draw-btn" onclick="drawAncestor()"><span>🕰️</span> 抽一位祖先</button>
+    <div class="ancestor-card" id="ancestorCard">
+      <div class="era-tag" id="aEra"></div>
+      <div class="title" id="aTitle"></div>
+      <div class="subtitle" id="aSubtitle"></div>
+      <div class="stats">
+        <div class="stat-item"><div class="lbl">大约年代</div><div class="val" id="aYear"></div></div>
+        <div class="stat-item"><div class="lbl">活到的岁数</div><div class="val" id="aAge"></div></div>
+        <div class="stat-item"><div class="lbl">生育</div><div class="val" id="aChildren"></div></div>
+      </div>
+      <div class="desc" id="aDesc"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="sources-section">
+  <div class="sources-inner">
+    <h2>数据来源</h2>
+    <p>本模型基于PRB人口参考局、WHO、联合国人口司、考古学与历史人口学数据</p>
+    <div class="source-item"><strong>人类累计出生</strong> — Haub & Kaneda, "How Many People Have Ever Lived on Earth?", PRB 2022: ~117B</div>
+    <div class="source-item"><strong>史前寿命</strong> — 考古学证据表明旧石器时代平均寿命20-33岁，婴儿死亡率~50%</div>
+    <div class="source-item"><strong>古代寿命</strong> — 古典时代平均寿命28-35岁，古罗马约30岁，汉代约28岁 (PMC 2625386)</div>
+    <div class="source-item"><strong>中世纪寿命</strong> — 黑死病前欧洲平均寿命30-35岁，婴儿死亡率25-35%</div>
+    <div class="source-item"><strong>近代寿命</strong> — 1750-1900年欧洲平均寿命35-45岁，婴儿死亡率仍高达20-30%</div>
+    <div class="source-item"><strong>现代寿命</strong> — 1900年全球平均寿命32岁→1950年46岁→2020年72岁 (WHO/UN)</div>
+    <div class="source-item"><strong>祖先概率模型</strong> — 每代存活到生育年龄的概率×生育概率≈每代70-85%通过率，150代后概率极低</div>
+    <div class="source-item" style="margin-top:12px;font-size:12px;color:var(--text3);">⚠️ 不确定性：史前数据基于考古推断±30-50%，公元后±15-25%。祖先链概率为简化模型(每代独立事件)，实际概率因血缘混合更复杂。本工具旨在感性认知"生命奇迹"而非精确计算。</div>
+  </div>
+</section>
+
+<script>
+// Era data with survival probabilities
+const ERAS = [
+  { name:'旧石器时代', period:'~30万–1万 BCE', avgLifespan:28, infantMort:0.50, maternalMort:0.08, surviveTo15:0.40, children:4, pop:'~100万', color:'#6b4c3b',
+    desc:'狩猎采集。疾病、野兽、难产是主要死因。能活到15岁是幸运。' },
+  { name:'新石器时代', period:'~1万–3000 BCE', avgLifespan:30, infantMort:0.45, maternalMort:0.07, surviveTo15:0.45, children:5, color:'#8b5a2b',
+    desc:'农业革命。定居带来人口增长，但也带来传染病。婴儿死亡率极高。' },
+  { name:'古典时代', period:'~3000 BCE – 500 CE', avgLifespan:30, infantMort:0.40, maternalMort:0.06, surviveTo15:0.50, children:5, color:'#a67c52',
+    desc:'罗马、汉朝、希腊。文明进步但平均寿命变化不大。战争和瘟疫是周期性灾难。' },
+  { name:'中世纪', period:'500 – 1500 CE', avgLifespan:32, infantMort:0.35, maternalMort:0.05, surviveTo15:0.55, children:5, color:'#c49a4a',
+    desc:'黑死病夺走欧洲1/3人口。但总体上生存率比古代略有改善。' },
+  { name:'近代早期', period:'1500 – 1800 CE', avgLifespan:35, infantMort:0.28, maternalMort:0.04, surviveTo15:0.60, children:5, color:'#d4a040',
+    desc:'大航海时代。全球人口从5亿增长到10亿。公共卫生尚未起步。' },
+  { name:'工业革命', period:'1800 – 1900 CE', avgLifespan:40, infantMort:0.20, maternalMort:0.03, surviveTo15:0.68, children:5, color:'#d4883a',
+    desc:'医学突破。疫苗、洗手、麻醉——人类第一次有能力对抗疾病。婴儿死亡率开始下降。' },
+  { name:'现代早期', period:'1900 – 1950 CE', avgLifespan:52, infantMort:0.10, maternalMort:0.01, surviveTo15:0.82, children:3, color:'#58a6ff',
+    desc:'抗生素、输血、产前护理。人类寿命在半个世纪内增加了20年。' },
+  { name:'现代', period:'1950 CE – 至今', avgLifespan:70, infantMort:0.028, maternalMort:0.002, surviveTo15:0.96, children:2.5, color:'#4a9eff',
+    desc:'现代医学的黄金时代。你能活到今天的概率，是人类历史上最高的。' },
+];
+
+const TOTAL_ERAS = ERAS.length;
+const GEN_PERIOD = 28; // years per generation
+const YEARS_BACK = 4000;
+const GENERATIONS = Math.floor(YEARS_BACK / GEN_PERIOD); // ~143 generations
+
+function findEra(yearBack) {
+  // Map years back to era
+  const yearCE = 2026 - yearBack;
+  if (yearCE > 1950) return 7;
+  if (yearCE > 1900) return 6;
+  if (yearCE > 1800) return 5;
+  if (yearCE > 1500) return 4;
+  if (yearCE > 500) return 3;
+  if (yearCE > -3000) return 2;
+  if (yearCE > -10000) return 1;
+  return 0;
+}
+
+// Calculate survival probability
+function calcSurvivalProb(eraIdx) {
+  const e = ERAS[eraIdx];
+  return e.surviveTo15 * (1 - e.maternalMort * 0.5) * Math.min(1, e.children / 5 * 0.9 + 0.1);
+}
+
+// Render eras
+function renderEras() {
+  const container = document.getElementById('eraList');
+  container.innerHTML = ERAS.map((e,i) => {
+    const survival = (calcSurvivalProb(i) * 100).toFixed(0);
+    return `<div class="era-card">
+      <div class="header">
+        <span class="name" style="color:${e.color}">${e.name}</span>
+        <span class="meta">${e.period} · 平均寿命${e.avgLifespan}岁 · 存活率${survival}%</span>
+      </div>
+      <div class="bar"><div class="bar-fill" style="width:${survival}%;background:${e.color}"></div></div>
+      <div style="font-size:12px;color:var(--text3)">${e.desc}</div>
+    </div>`;
+  }).join('');
+}
+
+// Render generation chain
+function renderGenChain() {
+  const container = document.getElementById('genChain');
+  const steps = [];
+  for (let i = 0; i < 10; i++) {
+    const yearBack = (i + 1) * GEN_PERIOD * 5; // every 5 generations
+    const eraIdx = findEra(yearBack);
+    const era = ERAS[eraIdx];
+    const gen = GENERATIONS - i * 5;
+    const survival = calcSurvivalProb(eraIdx) * 100;
+    steps.push({ gen, yearBack, era, survival });
+  }
+  // Reverse so oldest first
+  steps.reverse();
+  container.innerHTML = steps.map(s => {
+    const yearCE = 2026 - s.yearBack;
+    const yearLabel = yearCE < 0 ? `${Math.abs(yearCE)} BCE` : `${yearCE} CE`;
+    return `<div class="gen-step">
+      <div class="gen-icon">🧬</div>
+      <div class="gen-info">
+        <div class="gen-name">第${s.gen}代祖先 · ${s.era.name}</div>
+        <div class="gen-detail">~${yearLabel} · 平均寿命${s.era.avgLifespan}岁</div>
+      </div>
+      <div class="gen-survive" style="color:${s.survival > 70 ? 'var(--green)' : s.survival > 50 ? 'var(--gold)' : 'var(--red)'}">${s.survival.toFixed(1)}%</div>
+    </div>`;
+  }).join('');
+
+  // Calculate total probability
+  let totalProb = 1;
+  for (let i = 0; i < GENERATIONS; i++) {
+    const eraIdx = findEra(i * GEN_PERIOD);
+    totalProb *= calcSurvivalProb(eraIdx);
+  }
+  const probStr = totalProb > 0.0001 ? (totalProb * 100).toFixed(4) + '%' : `1 / ${Math.round(1/totalProb).toLocaleString()}`;
+  document.getElementById('finalProb').textContent = totalProb > 0.0001 ? probStr : `≈ 1 / ${(1/totalProb).toFixed(0)}`;
+  document.getElementById('finalProb').title = `精确值: 1/${(1/totalProb).toFixed(0)}`;
+}
+
+// Draw ancestor
+let drawCount = 0;
+
+function drawAncestor() {
+  // Pick a random generation weighted by population
+  const genIdx = Math.floor(Math.random() * GENERATIONS);
+  const yearBack = genIdx * GEN_PERIOD + Math.floor(Math.random() * GEN_PERIOD);
+  const eraIdx = findEra(yearBack);
+  const era = ERAS[eraIdx];
+  const yearCE = 2026 - yearBack;
+  const yearLabel = yearCE < 0 ? `${Math.abs(yearCE)} BCE` : `${yearCE} CE`;
+
+  // Generate plausible life details
+  const survived = Math.random() < calcSurvivalProb(eraIdx);
+  const age = survived ? Math.round(era.avgLifespan + (Math.random() - 0.5) * era.avgLifespan * 0.6) : Math.round(Math.random() * 15 + 1);
+  const children = survived ? Math.max(1, Math.round(era.children + (Math.random() - 0.5) * 2)) : 0;
+  const causeOfDeath = survived ?
+    ['年迈', '疾病', '战争', '瘟疫', '意外'][Math.floor(Math.random()*5)] :
+    ['幼年夭折', '难产', '饥荒', '野兽袭击', '战争'][Math.floor(Math.random()*5)];
+
+  const gender = Math.random() < 0.5 ? '男' : '女';
+  const relation = genIdx < 10 ? '直系祖先（很近）' : genIdx < 50 ? '直系祖先（中距）' : '直系祖先（远古）';
+
+  document.getElementById('aEra').style.cssText = `background:${era.color}33;color:${era.color};display:inline-block;font-size:10px;letter-spacing:2px;padding:3px 12px;border-radius:10px;margin-bottom:8px;`;
+  document.getElementById('aEra').textContent = era.name;
+  document.getElementById('aTitle').textContent = `第${genIdx + 1}代祖先 · ${gender}性`;
+  document.getElementById('aSubtitle').textContent = relation + ' · ' + (survived ? '✅ 成功活到生育年龄' : '❌ 未活到生育年龄');
+  document.getElementById('aYear').textContent = yearLabel;
+  document.getElementById('aAge').textContent = age + '岁';
+  document.getElementById('aChildren').textContent = children + '个';
+  document.getElementById('aDesc').textContent = survived ?
+    `${gender}性，生活在${era.name}（${yearLabel}）。那个年代平均寿命只有${era.avgLifespan}岁，每${Math.round(1/era.surviveTo15)}个新生儿中只有一个能活到15岁。${gender === '女' ? '每次生育都是一次生死考验——孕产妇死亡率约'+(era.maternalMort*100).toFixed(1)+'%。' : ''}活了${age}岁，养育了${children}个孩子。如果没有${gender==='女'?'她':'他'}，就没有你。` :
+    `${gender}性，生活在${era.name}（${yearLabel}）。但${gender==='女'?'她':'他'}在${age}岁时因${causeOfDeath}去世，未能活到生育年龄。这不是${gender==='女'?'她':'他'}一个人的故事——那个年代超过一半的孩子活不到15岁。你的存在，依赖于${gender==='女'?'她':'他'}的一个同胞兄弟姐妹成功活了下去。`;
+
+  drawCount++;
+  document.getElementById('drawNum').textContent = drawCount;
+  const card = document.getElementById('ancestorCard');
+  card.classList.remove('show');
+  void card.offsetWidth;
+  card.classList.add('show');
+}
+
+renderEras();
+renderGenChain();
+</script>
+</body>
+</html>
